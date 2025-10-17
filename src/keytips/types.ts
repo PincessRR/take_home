@@ -45,6 +45,8 @@ export interface ICommandRegistry {
   getCommand(path: string[]): Command | null;
   getAvailableKeys(currentPath: string[]): string[];
   getAllCommands(): Command[];
+  hasValidContinuation(partialPath: string[]): boolean;
+  getCommandsStartingWith(partialPath: string[]): Command[];
 }
 
 // Event Handler interface

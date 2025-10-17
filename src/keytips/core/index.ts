@@ -6,3 +6,4 @@
 
 export { KeyTipsManager } from './KeyTipsManager';
 export { CommandRegistry } from './CommandRegistry';
+export { KeyTipsEventHandler } from './KeyTipsEventHandler';

@@ -5,8 +5,9 @@
  * It's not a test file but shows practical usage examples.
  */
 
-import { CommandRegistry } from '../core/CommandRegistry';
-import { createDefaultCommands } from '../commands/defaultCommands';
+import { CommandRegistry } from './core';
+import { createDefaultCommands } from './commands';
+
 
 // This function demonstrates the CommandRegistry usage
 export function demonstrateCommandRegistry() {
