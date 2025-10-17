@@ -64,6 +64,89 @@ export class CommandRegistry implements ICommandRegistry {
   }
 
   /**
+   * Get available keys with their descriptions for the current path
+   * @param currentPath The current key sequence
+   * @returns Array of keys with descriptions
+   */
+  getAvailableKeysWithDescriptions(currentPath: string[]): Array<{key: string, description: string}> {
+    const availableKeys = this.getAvailableKeys(currentPath);
+    const keysWithDescriptions: Array<{key: string, description: string}> = [];
+
+    for (const key of availableKeys) {
+      const testPath = [...currentPath, key];
+      
+      // Check if this key leads to a complete command
+      const directCommand = this.getCommand(testPath);
+      if (directCommand) {
+        keysWithDescriptions.push({
+          key,
+          description: directCommand.description
+        });
+        continue;
+      }
+
+      // Check if this key leads to a category of commands
+      const commandsStartingWithKey = this.getCommandsStartingWith(testPath);
+      if (commandsStartingWithKey.length > 0) {
+        // Find a common description or create a category name
+        const categoryDescription = this.getCategoryDescription(testPath, commandsStartingWithKey);
+        keysWithDescriptions.push({
+          key,
+          description: categoryDescription
+        });
+      }
+    }
+
+    return keysWithDescriptions;
+  }
+
+  /**
+   * Get a category description for a partial path
+   * @param partialPath The partial path
+   * @param commands Commands that start with this path
+   * @returns Category description
+   */
+  private getCategoryDescription(partialPath: string[], commands: Command[]): string {
+    // First level categories
+    if (partialPath.length === 1) {
+      switch (partialPath[0]) {
+        case 'H': return 'Home Tab';
+        case 'A': return 'Data Tab';
+        case 'W': return 'View Tab';
+        case 'P': return 'Page Layout Tab';
+        case 'F': return 'Formulas Tab';
+        default: return 'Commands';
+      }
+    }
+
+    // Second level categories
+    if (partialPath.length === 2) {
+      const [first, second] = partialPath;
+      if (first === 'H') {
+        switch (second) {
+          case 'V': return 'Paste Special';
+          case 'B': return 'Borders';
+          case 'O': return 'Format';
+          case 'I': return 'Insert';
+          case 'D': return 'Delete';
+          default: return 'Home Options';
+        }
+      }
+      if (first === 'A') {
+        switch (second) {
+          case 'S': return 'Sort & Filter';
+          case 'T': return 'Data Tools';
+          case 'C': return 'Connections';
+          default: return 'Data Options';
+        }
+      }
+    }
+
+    // Fallback: use the first command's description or generic
+    return commands.length > 0 ? `${commands[0].description} Options` : 'More Options';
+  }
+
+  /**
    * Get all registered commands
    * @returns Array of all commands
    */

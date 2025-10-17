@@ -10,7 +10,8 @@ import { KeySequenceDisplayProps } from '../types';
 
 export const KeySequenceDisplay: React.FC<KeySequenceDisplayProps> = ({
   sequence,
-  availableKeys
+  availableKeys,
+  availableKeysWithDescriptions
 }) => {
   const containerStyles: React.CSSProperties = {
     display: 'flex',
@@ -94,14 +95,42 @@ export const KeySequenceDisplay: React.FC<KeySequenceDisplayProps> = ({
   };
 
   const renderAvailableKeys = () => {
-    if (availableKeys.length === 0) {
+    if (availableKeysWithDescriptions.length === 0) {
       return <span style={emptyStateStyles}>No available keys</span>;
     }
 
+    const keyItemStyles: React.CSSProperties = {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '6px',
+      padding: '4px 8px',
+      backgroundColor: '#f8fafc',
+      border: '1px solid #e2e8f0',
+      borderRadius: '6px',
+      fontSize: '12px'
+    };
+
+    const keyBadgeStyles: React.CSSProperties = {
+      ...availableKeyStyles,
+      minWidth: '20px',
+      height: '20px',
+      fontSize: '11px',
+      fontWeight: '700'
+    };
+
+    const descriptionStyles: React.CSSProperties = {
+      color: '#475569',
+      fontSize: '12px',
+      fontWeight: '500'
+    };
+
     return (
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
-        {availableKeys.map((key, index) => (
-          <span key={index} style={availableKeyStyles}>{key}</span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        {availableKeysWithDescriptions.map((item, index) => (
+          <div key={index} style={keyItemStyles}>
+            <span style={keyBadgeStyles}>{item.key}</span>
+            <span style={descriptionStyles}>{item.description}</span>
+          </div>
         ))}
       </div>
     );

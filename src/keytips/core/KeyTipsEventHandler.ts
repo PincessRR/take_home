@@ -76,6 +76,7 @@ export class KeyTipsEventHandler implements IKeyTipsEventHandler {
     // If KeyTips is active, handle sequential key processing
     if (this.manager.isActive) {
       this.handleActiveKeyPress(event);
+      this.manager.printValue();
       return;
     }
 
@@ -91,6 +92,10 @@ export class KeyTipsEventHandler implements IKeyTipsEventHandler {
    * @param event The keyboard event
    */
   handleKeyUp(event: KeyboardEvent): void {
+
+    event.preventDefault();
+    event.stopPropagation();
+
     // Handle activation key release
     if (event.key === this.activationKey) {
       if (this.activationKeyPressed && !this.manager.isActive) {
@@ -123,7 +128,7 @@ export class KeyTipsEventHandler implements IKeyTipsEventHandler {
    * @param event The keyboard event
    */
   private handleActiveKeyPress(event: KeyboardEvent): void {
-    // Prevent default behavior for all keys when KeyTips is active
+
     event.preventDefault();
     event.stopPropagation();
 
@@ -141,8 +146,10 @@ export class KeyTipsEventHandler implements IKeyTipsEventHandler {
 
     // Process regular keys for command sequences
     if (this.isValidSequenceKey(event.key)) {
+      // Only prevent default for valid sequence keys to avoid interfering with spreadsheet
       this.manager.handleKeyPress(event.key);
     }
+    // For invalid keys, let the spreadsheet handle them normally
   }
 
   /**

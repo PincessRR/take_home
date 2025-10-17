@@ -36,6 +36,7 @@ export interface IKeyTipsManager {
   activate(): void;
   deactivate(): void;
   handleKeyPress(key: string): void;
+  printValue(): void;
   executeCommand(commandPath: string[]): void;
 }
 
@@ -44,6 +45,7 @@ export interface ICommandRegistry {
   registerCommand(command: Command): void;
   getCommand(path: string[]): Command | null;
   getAvailableKeys(currentPath: string[]): string[];
+  getAvailableKeysWithDescriptions(currentPath: string[]): Array<{key: string, description: string}>;
   getAllCommands(): Command[];
   hasValidContinuation(partialPath: string[]): boolean;
   getCommandsStartingWith(partialPath: string[]): Command[];
@@ -66,17 +68,25 @@ export interface IErrorHandler {
   showErrorFeedback(message: string): void;
 }
 
+// Key with description for display
+export interface KeyWithDescription {
+  key: string;
+  description: string;
+}
+
 // UI Component Props interfaces
 export interface KeyTipsOverlayProps {
   isActive: boolean;
   currentSequence: string[];
   availableKeys: string[];
+  availableKeysWithDescriptions: KeyWithDescription[];
   onCancel: () => void;
 }
 
 export interface KeySequenceDisplayProps {
   sequence: string[];
   availableKeys: string[];
+  availableKeysWithDescriptions: KeyWithDescription[];
 }
 
 // KeyTips Provider Props

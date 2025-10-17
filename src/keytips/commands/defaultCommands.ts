@@ -7,6 +7,7 @@
 
 import { Command } from '../types';
 import { COMMAND_PATHS, COMMAND_IDS, ERROR_MESSAGES } from '../constants';
+import * as GC from '@mescius/spread-sheets';
 
 /**
  * Paste Values command implementation
@@ -16,7 +17,7 @@ const pasteValuesCommand = (spreadInstance: any): void => {
   try {
     const sheet = spreadInstance.getActiveSheet();
     const selections = sheet.getSelections();
-    
+
     if (!selections || selections.length === 0) {
       throw new Error(ERROR_MESSAGES.NO_SELECTION);
     }
@@ -48,26 +49,23 @@ const pasteValuesCommand = (spreadInstance: any): void => {
  * Border Bottom command implementation
  * Adds bottom border to selected cells
  */
-const borderBottomCommand = (spreadInstance: any): void => {
+const borderBottomCommand = (spreadInstance: GC.Spread.Sheets.Workbook): void => {
   try {
     const sheet = spreadInstance.getActiveSheet();
     const selections = sheet.getSelections();
-    
+
     if (!selections || selections.length === 0) {
       throw new Error(ERROR_MESSAGES.NO_SELECTION);
     }
 
     const selection = selections[0];
     const range = sheet.getRange(selection.row, selection.col, selection.rowCount, selection.colCount);
-    
-    // Create border style
-    const borderStyle = {
-      color: '#000000',
-      style: 1 // Solid line
-    };
+
 
     // Apply bottom border
-    range.setBorder(borderStyle, { bottom: true });
+    range.borderBottom(new GC.Spread.Sheets.LineBorder('#000000',GC.Spread.Sheets.LineStyle.medium));
+    
+   // setBorder(borderStyle, { bottom: true });
   } catch (error) {
     console.error('Border Bottom command failed:', error);
     throw error;
@@ -78,26 +76,20 @@ const borderBottomCommand = (spreadInstance: any): void => {
  * Border Top command implementation
  * Adds top border to selected cells
  */
-const borderTopCommand = (spreadInstance: any): void => {
+const borderTopCommand = (spreadInstance: GC.Spread.Sheets.Workbook): void => {
   try {
     const sheet = spreadInstance.getActiveSheet();
     const selections = sheet.getSelections();
-    
+
     if (!selections || selections.length === 0) {
       throw new Error(ERROR_MESSAGES.NO_SELECTION);
     }
 
     const selection = selections[0];
     const range = sheet.getRange(selection.row, selection.col, selection.rowCount, selection.colCount);
-    
-    // Create border style
-    const borderStyle = {
-      color: '#000000',
-      style: 1 // Solid line
-    };
 
     // Apply top border
-    range.setBorder(borderStyle, { top: true });
+    range.borderTop(new GC.Spread.Sheets.LineBorder('#000000',GC.Spread.Sheets.LineStyle.medium));
   } catch (error) {
     console.error('Border Top command failed:', error);
     throw error;
@@ -112,13 +104,13 @@ const autoFitColumnCommand = (spreadInstance: any): void => {
   try {
     const sheet = spreadInstance.getActiveSheet();
     const selections = sheet.getSelections();
-    
+
     if (!selections || selections.length === 0) {
       throw new Error(ERROR_MESSAGES.NO_SELECTION);
     }
 
     const selection = selections[0];
-    
+
     // Auto fit all columns in the selection
     for (let col = selection.col; col < selection.col + selection.colCount; col++) {
       sheet.autoFitColumn(col);
@@ -131,37 +123,96 @@ const autoFitColumnCommand = (spreadInstance: any): void => {
 
 /**
  * Sort Descending command implementation
- * Sorts selected cells in descending order
+ * Sorts selected cells in descending order using manual implementation
  */
 const sortDescendingCommand = (spreadInstance: any): void => {
   try {
     const sheet = spreadInstance.getActiveSheet();
     const selections = sheet.getSelections();
-    
+
     if (!selections || selections.length === 0) {
       throw new Error(ERROR_MESSAGES.NO_SELECTION);
     }
 
     const selection = selections[0];
-    
-    // Create sort info for descending order
-    const sortInfo = {
-      range: {
-        row: selection.row,
-        col: selection.col,
-        rowCount: selection.rowCount,
-        colCount: selection.colCount
-      },
-      sortInfos: [{
-        index: 0, // Sort by first column in selection
-        ascending: false // Descending order
-      }]
-    };
 
-    // Perform the sort
-    sheet.sort(sortInfo);
+    // For single column selection, sort that column
+    if (selection.colCount === 1) {
+      // Get all values from the selected column
+      const values: { value: any; row: number }[] = [];
+      for (let row = selection.row; row < selection.row + selection.rowCount; row++) {
+        const value = sheet.getValue(row, selection.col);
+        values.push({ value, row });
+      }
+
+      // Sort values in descending order
+      values.sort((a, b) => {
+        // Handle different data types
+        if (typeof a.value === 'number' && typeof b.value === 'number') {
+          return b.value - a.value; // Descending numeric sort
+        }
+        // Handle null/undefined values
+        if (a.value == null && b.value == null) return 0;
+        if (a.value == null) return 1; // null values go to end
+        if (b.value == null) return -1;
+
+        // Convert to string for comparison
+        const aStr = String(a.value);
+        const bStr = String(b.value);
+        return bStr.localeCompare(aStr); // Descending string sort
+      });
+
+      // Write sorted values back to the column
+      for (let i = 0; i < values.length; i++) {
+        sheet.setValue(selection.row + i, selection.col, values[i].value);
+      }
+    } else {
+      // For multi-column selection, sort rows by the first column
+      const rows: { values: any[]; rowIndex: number }[] = [];
+
+      // Get all row data
+      for (let row = selection.row; row < selection.row + selection.rowCount; row++) {
+        const rowValues: any[] = [];
+        for (let col = selection.col; col < selection.col + selection.colCount; col++) {
+          rowValues.push(sheet.getValue(row, col));
+        }
+        rows.push({ values: rowValues, rowIndex: row });
+      }
+
+      // Sort rows by first column value in descending order
+      rows.sort((a, b) => {
+        const aVal = a.values[0];
+        const bVal = b.values[0];
+
+        // Handle different data types
+        if (typeof aVal === 'number' && typeof bVal === 'number') {
+          return bVal - aVal; // Descending numeric sort
+        }
+        // Handle null/undefined values
+        if (aVal == null && bVal == null) return 0;
+        if (aVal == null) return 1; // null values go to end
+        if (bVal == null) return -1;
+
+        // Convert to string for comparison
+        const aStr = String(aVal);
+        const bStr = String(bVal);
+        return bStr.localeCompare(aStr); // Descending string sort
+      });
+
+      // Write sorted rows back to the selection
+      for (let i = 0; i < rows.length; i++) {
+        const targetRow = selection.row + i;
+        for (let j = 0; j < rows[i].values.length; j++) {
+          const targetCol = selection.col + j;
+          sheet.setValue(targetRow, targetCol, rows[i].values[j]);
+        }
+      }
+    }
+
+    // Force a repaint to ensure the UI is updated
+    sheet.repaint();
   } catch (error) {
-    console.error('Sort Descending command failed:', error);
+    console.error("Sort Descending command failed:", error);
     throw error;
   }
 };

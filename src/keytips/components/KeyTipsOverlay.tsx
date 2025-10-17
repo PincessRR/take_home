@@ -13,6 +13,7 @@ export const KeyTipsOverlay: React.FC<KeyTipsOverlayProps> = ({
   isActive,
   currentSequence,
   availableKeys,
+  availableKeysWithDescriptions,
   onCancel
 }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -38,7 +39,7 @@ export const KeyTipsOverlay: React.FC<KeyTipsOverlayProps> = ({
     const handleEscapeKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onCancel();
-      }
+      } 
     };
 
     if (isActive) {
@@ -155,6 +156,7 @@ export const KeyTipsOverlay: React.FC<KeyTipsOverlayProps> = ({
         <KeySequenceDisplay 
           sequence={currentSequence}
           availableKeys={availableKeys}
+          availableKeysWithDescriptions={availableKeysWithDescriptions}
         />
         
         <div style={instructionStyles}>

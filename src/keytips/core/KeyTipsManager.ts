@@ -5,7 +5,7 @@
  * Handles activation/deactivation, key sequence tracking, and command execution coordination.
  */
 
-import { Command, IKeyTipsManager, ICommandRegistry, KeyTipsState, KeyTipsError, KeyTipsErrorType } from '../types';
+import { IKeyTipsManager, ICommandRegistry, KeyTipsState, KeyTipsError, KeyTipsErrorType } from '../types';
 import { getActivationKey } from '../utils/platform';
 import { ERROR_MESSAGES } from '../constants';
 
@@ -59,6 +59,16 @@ export class KeyTipsManager implements IKeyTipsManager {
   }
 
   /**
+   * Get available keys with descriptions for the current sequence
+   */
+  get availableKeysWithDescriptions(): Array<{key: string, description: string}> {
+    if (!this.state.isActive) {
+      return [];
+    }
+    return this.commandRegistry.getAvailableKeysWithDescriptions(this.state.currentSequence);
+  }
+
+  /**
    * Get the current state (read-only copy)
    */
   get currentState(): Readonly<KeyTipsState> {
@@ -85,6 +95,14 @@ export class KeyTipsManager implements IKeyTipsManager {
     this.state.lastError = undefined;
 
     this.notifyStateChange();
+  }
+
+  printValue(): void {
+    const sheet = this.state.spreadInstance.getActiveSheet();
+    const selections = sheet.getSelections();
+    const sel = selections[0]
+
+    console.log(`selection row ${sel.row}, selection colum: ${sel.col}, value: ${sheet.getValue(sel.row, sel.col)}`)
   }
 
   /**
