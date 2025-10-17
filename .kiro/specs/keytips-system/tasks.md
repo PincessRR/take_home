@@ -12,7 +12,7 @@
   - Write unit tests for command registration and path resolution
   - _Requirements: 5.1, 5.2, 5.3_
 
-- [ ] 3. Create the 5 core command implementations
+- [x] 3. Create the 5 core command implementations
   - Implement Paste Values command using SpreadJS API
   - Implement Border Bottom command for selected cells
   - Implement Border Top command for selected cells

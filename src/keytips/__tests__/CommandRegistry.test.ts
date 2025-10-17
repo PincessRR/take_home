@@ -13,7 +13,7 @@ describe('CommandRegistry', () => {
 
   beforeEach(() => {
     registry = new CommandRegistry();
-    
+
     // Create mock commands for testing
     mockCommands = [
       {
@@ -53,14 +53,14 @@ describe('CommandRegistry', () => {
     it('should register a valid command', () => {
       const command = mockCommands[0];
       registry.registerCommand(command);
-      
+
       expect(registry.hasCommand(command.id)).toBe(true);
       expect(registry.getCommandCount()).toBe(1);
     });
 
     it('should register multiple commands', () => {
       mockCommands.forEach(command => registry.registerCommand(command));
-      
+
       expect(registry.getCommandCount()).toBe(5);
       mockCommands.forEach(command => {
         expect(registry.hasCommand(command.id)).toBe(true);
@@ -206,10 +206,10 @@ describe('CommandRegistry', () => {
 
     it('should return all registered commands', () => {
       mockCommands.forEach(command => registry.registerCommand(command));
-      
+
       const commands = registry.getAllCommands();
       expect(commands).toHaveLength(5);
-      
+
       const commandIds = commands.map(cmd => cmd.id);
       mockCommands.forEach(mockCmd => {
         expect(commandIds).toContain(mockCmd.id);
@@ -253,7 +253,7 @@ describe('CommandRegistry', () => {
     it('should return commands starting with H', () => {
       const commands = registry.getCommandsStartingWith(['H']);
       expect(commands).toHaveLength(4);
-      
+
       const commandIds = commands.map(cmd => cmd.id);
       expect(commandIds).toContain('paste-values');
       expect(commandIds).toContain('border-bottom');
@@ -265,7 +265,7 @@ describe('CommandRegistry', () => {
     it('should return commands starting with H,B', () => {
       const commands = registry.getCommandsStartingWith(['H', 'B']);
       expect(commands).toHaveLength(2);
-      
+
       const commandIds = commands.map(cmd => cmd.id);
       expect(commandIds).toContain('border-bottom');
       expect(commandIds).toContain('border-top');
@@ -304,9 +304,9 @@ describe('CommandRegistry', () => {
     it('should remove all commands', () => {
       mockCommands.forEach(command => registry.registerCommand(command));
       expect(registry.getCommandCount()).toBe(5);
-      
+
       registry.clear();
-      
+
       expect(registry.getCommandCount()).toBe(0);
       expect(registry.getAllCommands()).toEqual([]);
       expect(registry.getAvailableKeys([])).toEqual([]);
@@ -323,7 +323,7 @@ describe('CommandRegistry', () => {
       };
 
       registry.registerCommand(singleKeyCommand);
-      
+
       expect(registry.getAvailableKeys([])).toContain('X');
       expect(registry.getCommand(['X'])?.id).toBe('single-key');
     });
@@ -337,7 +337,7 @@ describe('CommandRegistry', () => {
       };
 
       registry.registerCommand(longPathCommand);
-      
+
       expect(registry.getCommand(['A', 'B', 'C', 'D', 'E', 'F'])?.id).toBe('long-path');
       expect(registry.getAvailableKeys(['A', 'B', 'C'])).toContain('D');
     });
@@ -355,7 +355,7 @@ describe('CommandRegistry', () => {
       }
 
       manyCommands.forEach(command => registry.registerCommand(command));
-      
+
       expect(registry.getCommandCount()).toBe(50);
       expect(registry.getAvailableKeys(['T']).length).toBe(50);
     });
@@ -383,11 +383,11 @@ describe('CommandRegistry', () => {
       ];
 
       overlappingCommands.forEach(command => registry.registerCommand(command));
-      
+
       expect(registry.getCommand(['A', 'B'])?.id).toBe('cmd1');
       expect(registry.getCommand(['A', 'B', 'C'])?.id).toBe('cmd2');
       expect(registry.getCommand(['A', 'B', 'C', 'D'])?.id).toBe('cmd3');
-      
+
       expect(registry.getAvailableKeys(['A'])).toEqual(['B']);
       expect(registry.getAvailableKeys(['A', 'B'])).toEqual(['C']);
       expect(registry.getAvailableKeys(['A', 'B', 'C'])).toEqual(['D']);
