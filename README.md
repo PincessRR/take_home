@@ -93,3 +93,31 @@ Remember: this is about showcasing how you approach building something you can b
 * Feel free to make implementation decisions that best showcase your skills!
 
 Good luck! If you have questions about how any specific Google Sheets behavior works, please ask for clarification.
+
+## Product Ready Requirement 
+
+1. Security & Safety
+* Data compliance
+* For online version, data security 
+
+2. Telemetry & observability
+* As Dev, we should monitor business metrics such as total active user, average time-to-open/latency, error rate (unresolved/escapes), top used/unused tips.
+
+3. Recovery
+* If the application crashes, it can auto-close + restore app focus to the previously active element.
+
+4. Reliability and Availability
+* Stage rollout, include pre-prod, one-box and Prod. Consider regions when the scale is necessary. 
+* Use canary test for Prod testing, and auto rollback if released version isn't working properly. 
+
+5. Documentation
+* Create HelpMe guide, API documentation etc. 
+
+6. Versioning 
+* Use semantic versioning for API 
+
+7. Feature
+* Feature wise, it will be rolling based. 
+* Introduce different themes
+* Microsoft Excel/Google Spreadsheet KeyTips parity
+
