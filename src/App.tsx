@@ -1,14 +1,17 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import * as GC from '@mescius/spread-sheets';
 import { SpreadSheets } from '@mescius/spread-sheets-react';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import './App.css';
+import { KeyTipsProvider } from './keytips/components/KeyTipsProvider';
 
 function App() {
   const spreadRef = useRef<any>(null);
+  const [spreadInstance, setSpreadInstance] = useState<any>(null);
 
   const initSpread = (spread: any) => {
     console.log('Spread initialized');
+    setSpreadInstance(spread);
     const sheet = spread.getActiveSheet();
     
     // Set some initial data
@@ -59,29 +62,31 @@ function App() {
   };
 
   return (
-    <div className="App" style={{ height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column' }}>
-      <h2 style={{ 
-        margin: 0, 
-        padding: '10px', 
-        backgroundColor: '#f5f5f5', 
-        borderBottom: '1px solid #ddd' 
-      }}>
-        Meridian Take Home
-      </h2>
-      <div style={{ flex: 1, position: 'relative' }}>
-        <SpreadSheets 
-          ref={spreadRef}
-          workbookInitialized={initSpread}
-          hostStyle={{ 
-            width: '100%', 
-            height: '100%',
-            position: 'absolute',
-            top: 0,
-            left: 0
-          }}
-        />
+    <KeyTipsProvider spreadInstance={spreadInstance}>
+      <div className="App" style={{ height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column' }}>
+        <h2 style={{ 
+          margin: 0, 
+          padding: '10px', 
+          backgroundColor: '#f5f5f5', 
+          borderBottom: '1px solid #ddd' 
+        }}>
+          Meridian Take Home
+        </h2>
+        <div style={{ flex: 1, position: 'relative' }}>
+          <SpreadSheets 
+            ref={spreadRef}
+            workbookInitialized={initSpread}
+            hostStyle={{ 
+              width: '100%', 
+              height: '100%',
+              position: 'absolute',
+              top: 0,
+              left: 0
+            }}
+          />
+        </div>
       </div>
-    </div>
+    </KeyTipsProvider>
   );
 }
 
